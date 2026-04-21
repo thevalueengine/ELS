@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drawing QA Checker — Ecological Lighting Solutions</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=Cormorant+Garamond:wght@400;500&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#7A9437;
+  --gd:#5d7229;
+  --gl:#eef3e4;
+  --gm:#c3d48a;
+  --ch:#3d3d3d;
+  --ch2:#5a5a5a;
+  --ink:#2b2b2b;
+  --mist:#7a7a7a;
+  --fog:#c4c4c4;
+  --smoke:#eeeeee;
+  --ghost:#f7f7f5;
+  --white:#fff;
+  --amber:#b07c0a;
+  --amberl:#fdf8ec;
+  --ambert:#6b4a00;
+  --red:#a83030;
+  --redl:#fdf0ef;
+  --redt:#6a1818;
+  --bd:rgba(0,0,0,0.09);
+  --r:8px;
+}
+body{font-family:'Lato',sans-serif;color:var(--ink);background:var(--ghost);min-height:100vh;padding:28px 16px 48px}
+.page{max-width:700px;margin:0 auto}
+
+/* Header */
+.hdr{background:var(--white);padding:16px 24px;border-radius:var(--r) var(--r) 0 0;border-bottom:3px solid var(--g);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hdr-brand{display:flex;align-items:center;gap:14px}
+.hdr-logo{height:52px;width:auto;display:block}
+.hdr-text{display:flex;flex-direction:column;gap:2px}
+.hdr-name{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:500;color:var(--ch);letter-spacing:0.04em;text-transform:uppercase}
+.hdr-sub{font-size:10px;color:var(--mist);letter-spacing:0.1em;text-transform:uppercase;font-weight:300}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-tag{font-size:10px;color:var(--fog);text-transform:uppercase;letter-spacing:0.08em}
+.guide-btn{font-size:11px;padding:6px 14px;border-radius:20px;border:1px solid var(--gm);background:var(--gl);color:var(--gd);cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'Lato',sans-serif;font-weight:700}
+.guide-btn:hover,.guide-btn.active{background:var(--g);border-color:var(--g);color:var(--white)}
+
+/* Body */
+.body{background:var(--white);border:1px solid var(--bd);border-top:none;border-radius:0 0 var(--r) var(--r);padding:26px 28px}
+
+/* Guide panel */
+.guide-panel{display:none;border-bottom:1px solid var(--smoke);margin-bottom:24px;padding-bottom:24px}
+.guide-panel.open{display:block}
+.guide-tabs{display:flex;margin-bottom:18px;border:1px solid var(--smoke);border-radius:6px;overflow:hidden}
+.gtab{flex:1;padding:9px 14px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;background:var(--ghost);color:var(--mist);border:none;transition:all .15s;font-family:'Lato',sans-serif;letter-spacing:0.03em}
+.gtab.on{background:var(--g);color:var(--white)}
+.gpane{display:none}
+.gpane.on{display:block}
+.ov-intro{font-size:13px;color:var(--ch2);line-height:1.65;margin-bottom:16px}
+.obox{background:var(--gl);border-left:3px solid var(--g);padding:12px 16px;margin-bottom:10px;border-radius:0 6px 6px 0}
+.obox h3{font-size:12px;font-weight:700;color:var(--gd);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+.obox p{font-size:12px;color:var(--ch2);line-height:1.55}
+.status-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.s-pill{font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700}
+.cl-intro{font-size:13px;color:var(--ch2);line-height:1.65;margin-bottom:18px}
+.cg{margin-bottom:18px}
+.cg-title{font-size:10px;font-weight:700;color:var(--fog);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--smoke)}
+.cr{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--smoke);align-items:flex-start}
+.cr:last-child{border-bottom:none}
+.cn2{font-size:10px;font-weight:700;color:var(--white);background:var(--g);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ci2{flex:1}
+.ct{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.cw{font-size:12px;color:var(--mist);line-height:1.5}
+
+/* Intro */
+.intro{font-size:13px;color:var(--ch2);line-height:1.65;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--smoke)}
+
+/* Upload */
+.drop{border:2px dashed var(--gm);border-radius:var(--r);padding:32px 20px;text-align:center;cursor:pointer;background:var(--gl);transition:all .2s;margin-bottom:16px}
+.drop:hover,.drop.over{background:#dfecc4;border-color:var(--g)}
+.drop.done{border-style:solid;border-color:var(--g);background:#eef5de}
+.drop input{display:none}
+.drop-icon{width:34px;height:34px;margin:0 auto 12px;color:var(--g);opacity:0.7}
+.drop-lbl{font-size:13px;color:var(--ch2)}
+.drop-lbl b{color:var(--g);font-weight:700}
+.fname{font-size:12px;color:var(--g);margin-top:8px;font-weight:700}
+.prev{width:100%;max-height:200px;object-fit:contain;border-radius:8px;border:1px solid var(--smoke);margin-bottom:16px;background:var(--ghost);display:none}
+
+/* Drawing type */
+.flbl{font-size:11px;font-weight:700;color:var(--mist);margin-bottom:9px;letter-spacing:0.06em;text-transform:uppercase}
+.types{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px}
+.tbtn{font-size:12px;padding:7px 15px;border-radius:20px;border:1px solid var(--smoke);background:var(--ghost);color:var(--ch2);cursor:pointer;transition:all .18s;font-family:'Lato',sans-serif}
+.tbtn:hover{border-color:var(--gm);color:var(--gd)}
+.tbtn.on{background:var(--g);border-color:var(--g);color:var(--white);font-weight:700}
+
+/* Button */
+.go{width:100%;padding:13px;font-size:14px;font-weight:700;border-radius:var(--r);border:none;background:var(--g);color:var(--white);cursor:pointer;transition:opacity .15s;margin-bottom:18px;font-family:'Lato',sans-serif;letter-spacing:0.04em;text-transform:uppercase}
+.go:hover{opacity:0.88}
+.go:disabled{opacity:0.35;cursor:not-allowed}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Error */
+.err{padding:12px 16px;background:var(--redl);color:var(--redt);font-size:13px;border-left:3px solid var(--red);margin-bottom:16px;display:none;line-height:1.5;border-radius:0 6px 6px 0}
+
+/* Report */
+.rpt{border:1px solid var(--smoke);border-radius:var(--r);overflow:hidden;margin-top:4px}
+.rpt-hdr{background:var(--ch);padding:18px 22px;border-bottom:3px solid var(--g)}
+.rpt-hdr h2{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--white);font-weight:400;letter-spacing:0.02em}
+.rpt-hdr .meta{font-size:11px;color:rgba(255,255,255,0.45);margin-top:4px;letter-spacing:0.04em}
+.scores{padding:14px 22px;border-bottom:1px solid var(--smoke);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--white)}
+.sl{font-size:11px;color:var(--fog);margin-right:4px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+.pill{font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700}
+.pp{background:var(--gl);color:var(--gd)}
+.pf{background:var(--amberl);color:var(--ambert)}
+.px{background:var(--redl);color:var(--redt)}
+.pn{background:var(--ghost);color:var(--fog)}
+.cat{padding:8px 22px;background:var(--ghost);font-size:10px;font-weight:700;color:var(--fog);letter-spacing:0.1em;text-transform:uppercase;border-top:1px solid var(--smoke);border-bottom:1px solid var(--smoke)}
+.ci{padding:14px 22px;border-bottom:1px solid var(--smoke);display:flex;gap:14px;align-items:flex-start;background:var(--white)}
+.ci:last-child{border-bottom:none}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.dp{background:var(--g)}.df{background:var(--amber)}.dx{background:var(--red)}.dn{background:var(--fog)}
+.cn{font-size:13px;font-weight:700;color:var(--ink)}
+.co{font-size:12px;color:var(--mist);margin-top:3px;line-height:1.5}
+.gf{font-size:12px;line-height:1.6;margin-top:9px;padding:10px 13px;background:var(--amberl);color:var(--ambert);border-left:2px solid var(--amber);border-radius:0 5px 5px 0}
+.gx{font-size:12px;line-height:1.6;margin-top:9px;padding:10px 13px;background:var(--redl);color:var(--redt);border-left:2px solid var(--red);border-radius:0 5px 5px 0}
+.glbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;opacity:0.65}
+.sum{padding:18px 22px;background:var(--gl);border-top:1px solid var(--gm)}
+.slbl{font-size:10px;font-weight:700;color:var(--gd);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:7px}
+.stxt{font-size:13px;color:var(--ch);line-height:1.7}
+
+/* Export */
+.export-row{display:flex;justify-content:flex-end;margin-top:12px}
+.export-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid var(--smoke);background:var(--white);color:var(--ch2);cursor:pointer;transition:all .15s;font-family:'Lato',sans-serif;letter-spacing:0.03em}
+.export-btn:hover{border-color:var(--g);color:var(--g);background:var(--gl)}
+.export-btn svg{width:13px;height:13px;flex-shrink:0}
+.export-btn.exporting{opacity:0.4;cursor:not-allowed}
+
+.footer{text-align:center;font-size:11px;color:var(--fog);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div class="hdr-brand">
+      <img class="hdr-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAEiAkgDASIAAhEBAxEB/8QAHAABAAIDAQEBAAAAAAAAAAAAAAYHAwQFAQII/8QAVxAAAQMDAgMEBQYHCwkFCQAAAQACAwQFEQYSByExE0FRYQgUInGBFTJ1kaGyIzM3QlKx0RYXNVVicnSCkrPBJDY4VnOTlKLCJSYnNKRDRVNjg6PS4fD/xAAaAQEBAQEBAQEAAAAAAAAAAAAAAQIEAwUG/8QAMhEBAAIBAgUBBAkFAQAAAAAAAAECEQMSBCExQVETImFxoQUUIzKBscHR8EJSkZLh8f/aAAwDAQACEQMRAD8A/ZaIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICLlaj1DZ9PUYqbtXR07HfMaeb3nwa0cyq1uXFq6XOqNFo7T81S/oJJmF7vfsb0+JXLr8Zo6M4tPPxHOf8ACTaIW+ip11NxpuuHvqI7exw6NfHHgeGBl2V6/S3F6MB7NUMkcD80VR/xZheP1609NK2Pgm73LhRU4+48ZLCwSVVCy5QjriNkp/8AtkOXT03xitVRMKTUFFNaqgHa54BfGD58tzfiFa/SOlnbeJrPvjBuhaCLDR1VPWUzKmlnjnhkGWSRuDmuHkQsy7onPOGhERUEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBQLidxBh0035MtrGVd4lAwzq2HPQuA6k9zf/49LifqyPSenXVLMOrqjMdIw9N2Obj5NHP6lGODujXtA1fqBr57lVkywCXmWB3/ALQ/yj3eAXz+J1721PQ0evefEfv4ZmeeIaGlOGlwvtS2/wCuqyplll9ptKX+0R1AefzR/JH2dFa9st1DbKVtLb6SClhb0ZEwNH2dVtIvfh+E09CPZjn57ysRECIi6VFw9UaTsWo6d0dzoI3yEezOwbZWeYcOf18l1fXaPt20/rcHbO5CPtBuPw6rOsWpTUjFoydVG19u1VwprvX7ZUOuVie78Ix4O0Z7ngfNPg8cvHwVsaP1LbdUWhlwt7/5M0Tj7cT/ANE/4HvXXqIYp4XwTRskikaWvY4ZDgeoIVI36hq+Fes4LxaxI+xVj9skIOcDqYz5jq0/DxXzJrbgJ3V56feP7ffHuZ+78F4ota2VtNcrfBX0colp6iMSRuHe0rZX1YmJjMNCIioIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAhRc3VNf8l6buNxHzqemkkb/ODTj7cLNrRWszPYVNVRv4gcY3U0hL7VaCQQDlpaw8/wC0/l7grrAAAAGAFVfo6W7ZYLheJRmWrqez3HqQwc/+ZxVqLg+jafZTqz1vOf2+TNemRCirXjbq6otVHDYLTI8XGuHtuj+cyMnGB/KceQ+K6+I16aGnN7LM4jL3XnFKltVSbVp+BtzuJdsLhkxsd028ub3eQ+tRuHSfEnWD/Wb7dZLbTv5tie8twPKJnT+sVMuF2gaPTNFHW1scc93kbl8hGRCD+Yz/ABPf7lO1w14TU4n2+ItOP7Y5R+KREz1fnnV+kzw7vVhukNxkq3OqN7nuj27CwtJ8eocV+hWEOYHDoRkKovSTkDqSx0zQTI6aVwA8g0f4q2qYEU8YPUMH6k4LTrpa+rp06Rj8krymYZFydX2ODUWnqy0z4HbM9h5Gdjxza4e4rrIV9K9YvWa26S2qngHd6qJtx0lcQ5tRb3l8Yd+aN2Ht+DuY96tZUzc86e9IKmnYdsNzLQ4dx7Ru0/8AMAVcwXD9H2mKTpT/AEzMfh2ZrPYREX0GhERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFE+MD3M4a3otOD2LR8C9oKlijvEykdW6BvVOwbnGlc8DxLfa/wXhxNZto3iO8T+ST0c3glE2LhvbdpzvMjz7zI5TRV9wBq2VHD+OAOy6mqZYzz7idw+xysFY4GYnhqY8QlekCpLTWzUnHuurKnD46J8jomkf/Cwxv1Hn71dqpLhQTScY77SSgB7jUtwev40O/Uufj5zqaNZ6bv/ABLdYXahRQ3ijrSm0paHMie2S51DS2niz8z/AOY7yH2ld2rq00qTe08obQjXTxqrjRarJA4SQUJY2bb0BB7ST6gAFdKq/gZpaejpJtT3VrzXV4/BCQe02MnJcfNx5+7HirQXH9H0tttq2jE3nP4dma+RCiL6DSmeN2YeIemKlhAeNmPHlMP2q5lSvFSRtw4x6ft7Wtf2DoGuHm6Tdz+ACuoL5vBTnX1p98fkxXrIiIvpNiIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgL4njZNC+GQbmSNLXDxBGCvtEkU1wbmOnNd3vSNU/bveTBn85zM4x72EH4K5Qqm44WOroq+i1vZwW1FG5oqS0dAD7Dz5fmnyIU+0VqKj1RYILpSkNLhtmizzikHVp/w8sL5vAz6Np4a3bp8P+JHLk7apPiM2bR3Fig1VHGfVKsh0m3vwNkjfftIIV2KP6/0zBqrTs1tkcIpge0p5cZ7OQdD7j0PkV7cdoTraXs/ejnHxhLRmEE1LxeE7xb9IW+arq5fZZLLEep/RjHNx9+AvND8N6+uup1JreR09TI4SNpXuyS7uMndgdzRy/UuHwt1JFoy9VGn9SW+Oke6Yj1p0YD4nHlhxxksPce73K9YZI5omSxSNkjeA5rmnIcPEHvXBwlI4yfU1rZmP6ekR8YSI3dX2BhERfbbF8TSRxRPlleGMY0uc4nkAOpK+nEAEk4A6qnuKetJb7UjRuk91XJUv7Oomi5h/jG0+H6TumPiubiuJrw9N09e0eZSZw0+HLTq3i9cdSkONLSudLGT05jZGP7IJ+Cu4KOcO9Mw6V03Db2lr6l34SqlaPnyH/AdB7lI1jgdC2lp+396ec/GSsYERF2KIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgx1MEVTTyU88bZIpGlj2OGQ5pGCCqSu9vvXCnUjrvaGvqrBUvDXxuccAfoP8AAj813wKvFY6mCCqgfT1MTJoZBtex7QWuHgQVycVwvrRE1nFo6T/OyTGXO0tf7bqSzx3O2SmSFx2uaRh0bh1a4eIXVK1rdQUVup/V6ClhpYdxdsiYGtyepwFsrppuisbuqovrzRNp1bTD1ppgrY2kQ1TB7TfIj85vl9WFWMNJxJ4dOMdHG642wOztjaZocfzfnM+HJXsi49fgaalvUrO23mEmuVR0HGui2BtzsdTDIOTjDI1zf+bBXtbxst+0tt9jqpn9GmWVrR9mSrRqrdb6ok1NDTT5OT2kTXZ+sJTW2302PVqGlhwcjs4WtwfgF5/V+M6erH+qYnypmZ3EviG11OYTabVIfay10LHDzJ9t/u6KxdAaFtOkqcupwaiukaBLVPHMjwaPzW+X1qV4ReuhwVdO3qXndbzP6eCKiIi7WhERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFxdSaqsOnXwsvFwZSvnBMbS0uLgOp5ArtLgaq0fYNTSwS3ijM0kALY3Nkc0gHqOXVeWt6uz7LGff0Sc9nN/fN0T/AB03/cv/AGJ++bon+Om/7l/7Fr/vUaJ/i6b/AIl/7U/eo0T/ABdN/wAS/wDauPP0h4p82fabB4naJAz8tM/3L/2KTWe5UN3t0Nwt1Q2opZhlkjc4PPHeoj+9Ror+Lpv+Jf8AtUssdqobLbIbbbYexpoQQxmSepyTk+ZXtoTxW77bbj3Z/VYz3bqIi62hERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBc7UtJW19graO3VZpKuaFzYZskbHdxyOa6KKWrFomJFLjh1xFxz1Z/6uX9i9/e64i/62/8Aq5f2Lp6r4pXSzajrbXFpt0kdNJsbI9zgXjHzuQ6Fcz9+W8f6rt/tv/8AxX5631CtprNrcvfLy9lu2DQevqO90VXVarL6eGZr5WCpkduaDzbg8jnoraHRQrhnrSt1a6uFVZ3UIptm14JLXZzy5gc+Smq+twVNKunu0pmYnzn4d26xGOQiIuxoREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQeFrT1aPqTa39EfUvUQAAOgAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQERRm/a/0bYrpJa7xqGioq2INc+GVxDmhwyO7vCCTIoZHxU4eySNjj1XbnPe4Na0OJJJ5AdFM0BFp3m622zUL66611PRUzPnSzyBjR9ff5KGR8ZeGklT6uNU0wcTjc6KQM/tFuEE/RYaGrpa6kjq6KphqaeUbmSxPDmuHiCORWZARR/VetdK6VDRf75SUL3DLY3OLpCPHY3LseeFztO8UNB3+sbRW3UlI+pecMil3ROcfAbwAT5DKCYoi0b9eLbYrZLc7vWRUdHFjtJpDhrcnAz8Sg3kWvba2luNBBXUUzZ6adgkikb0e09CFsICLBX1lJQUklXXVMNNTxDc+WV4a1o8SSoPJxl4aMqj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EREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQf//Z" alt="Ecological Lighting Solutions">
+    </div>
+    <div class="hdr-right">
+      <span class="hdr-tag">Drawing QA</span>
+      <button class="guide-btn" id="helpBtn" onclick="toggleHelp()">Guide &amp; checklist</button>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div class="guide-panel" id="helpPanel">
+      <div class="guide-tabs">
+        <button class="gtab on" onclick="showTab('overview')">Overview</button>
+        <button class="gtab" onclick="showTab('checklist')">Full checklist</button>
+      </div>
+
+      <div class="gpane on" id="pane-overview">
+        <p class="ov-intro">This tool uses AI to review ELS drawings against a 25-point quality checklist tailored to ecological lighting practice — covering title block completeness, luminaire coordination, bat-sensitive design compliance, circuit logic, and isoline presentation. The AI is briefed on ILP/BCT Guidance Note GN08/23.</p>
+        <div class="obox"><h3>What it checks</h3><p>Title block completeness, drawing content and coverage, luminaire specification and schedule coordination, ecological sensitivity (GN08/23 compliance), presentation quality, and revision control. Checks adapt to the drawing type selected.</p></div>
+        <div class="obox"><h3>How to use it</h3><p>Upload a drawing as a PDF or image, select the drawing type, and click Check. Results appear within 20–30 seconds with pass, flag, or fail against each criterion.</p></div>
+        <div class="obox"><h3>What the results mean</h3><p>Flagged items include guidance on good practice. Failed items include a specific action. The overall assessment summarises readiness for issue.</p></div>
+        <div class="status-row">
+          <span class="s-pill pp">Pass — meets the standard</span>
+          <span class="s-pill pf">Flag — needs attention</span>
+          <span class="s-pill px">Fail — action required</span>
+          <span class="s-pill" style="background:var(--ghost);color:var(--fog);font-weight:700;font-size:11px;padding:4px 11px;border-radius:20px">N/A — not applicable</span>
+        </div>
+      </div>
+
+      <div class="gpane" id="pane-checklist">
+        <p class="cl-intro">The tool checks your drawing against 25 criteria across five categories, all grounded in ELS practice and ILP/BCT Guidance Note GN08/23.</p>
+
+        <div class="cg">
+          <div class="cg-title">Title block</div>
+          <div class="cr"><div class="cn2">1</div><div class="ci2"><div class="ct">Project name</div><div class="cw">Confirms which site the drawing relates to. Without this, drawings cannot be correctly filed or cross-referenced.</div></div></div>
+          <div class="cr"><div class="cn2">2</div><div class="ci2"><div class="ct">Drawing title</div><div class="cw">Describes exactly what the drawing shows — e.g. Site Lighting Layout, First Floor Layout, Luminaire Schedule. Must match the content precisely.</div></div></div>
+          <div class="cr"><div class="cn2">3</div><div class="ci2"><div class="ct">Drawing number</div><div class="cw">Enables the drawing to be tracked, cross-referenced, and retrieved. Required on every issued document.</div></div></div>
+          <div class="cr"><div class="cn2">4</div><div class="ci2"><div class="ct">Revision number and reason</div><div class="cw">States the current revision and the reason for the change. The reason must be specific — vague entries like "General revision" are not sufficient.</div></div></div>
+          <div class="cr"><div class="cn2">5</div><div class="ci2"><div class="ct">Issue status</div><div class="cw">e.g. For Construction, For Planning, For Comment. Tells the recipient how to act on the drawing and whether it is contractually binding.</div></div></div>
+          <div class="cr"><div class="cn2">6</div><div class="ci2"><div class="ct">Date</div><div class="cw">Confirms when the drawing was last updated. Required for audit trails and resolving version disputes.</div></div></div>
+          <div class="cr"><div class="cn2">7</div><div class="ci2"><div class="ct">Drawn by and checked by</div><div class="cw">Establishes who drew and who checked the drawing. Both fields must be completed before issue.</div></div></div>
+          <div class="cr"><div class="cn2">8</div><div class="ci2"><div class="ct">Scale stated</div><div class="cw">Required so distances can be interpreted correctly. Both A1 and A3 scales should be shown for plan drawings (e.g. 1:200 A1 / 1:400 A3).</div></div></div>
+          <div class="cr"><div class="cn2">9</div><div class="ci2"><div class="ct">Copyright notice</div><div class="cw">ELS drawings carry a copyright statement attributing ownership to Ecological Lighting Solutions. Confirm it is present on every issued sheet.</div></div></div>
+        </div>
+
+        <div class="cg">
+          <div class="cg-title">Drawing content</div>
+          <div class="cr"><div class="cn2">10</div><div class="ci2"><div class="ct">Site boundary and drawing extent</div><div class="cw">The boundary of the lighting scheme must be unambiguous. Nothing should be cut off at the drawing edge.</div></div></div>
+          <div class="cr"><div class="cn2">11</div><div class="ci2"><div class="ct">Key/legend present and matching</div><div class="cw">Every luminaire type, circuit line, PIR sensor, and direction arrow on the drawing must appear in the key — and vice versa. Mismatches cause installation errors.</div></div></div>
+          <div class="cr"><div class="cn2">12</div><div class="ci2"><div class="ct">All luminaires labelled with type code</div><div class="cw">Each fitting must carry its type code (e.g. WL1, FL2, STL1). Unlabelled fittings cannot be cross-referenced with the luminaire schedule.</div></div></div>
+          <div class="cr"><div class="cn2">13</div><div class="ci2"><div class="ct">Mounting height notes present</div><div class="cw">Where mounting height is critical to performance or ecology compliance (e.g. WL1 at 400mm, WL2 at 1850mm), a note must confirm this on the drawing.</div></div></div>
+          <div class="cr"><div class="cn2">14</div><div class="ci2"><div class="ct">Circuit lines and numbers complete</div><div class="cw">All circuit lines must be drawn and numbered. The numbering sequence should be logical and complete with no gaps.</div></div></div>
+        </div>
+
+        <div class="cg">
+          <div class="cg-title">Luminaire schedule &amp; specification</div>
+          <div class="cr"><div class="cn2">15</div><div class="ci2"><div class="ct">Cross-reference to luminaire schedule</div><div class="cw">The drawing notes should confirm that it is to be read alongside the luminaire schedule. This is a standard ELS requirement per the drawing notes.</div></div></div>
+          <div class="cr"><div class="cn2">16</div><div class="ci2"><div class="ct">PIR and switching/control notes</div><div class="cw">Switching arrangements — PIR control, timed switch-off, solar operation — must be documented in notes on the drawing or cross-referenced to the schedule.</div></div></div>
+          <div class="cr"><div class="cn2">17</div><div class="ci2"><div class="ct">Direction of light arrows (if applicable)</div><div class="cw">For directional or asymmetric fittings, the intended beam direction should be shown with an arrow. Particularly important for spike lights and wall washers.</div></div></div>
+          <div class="cr"><div class="cn2">18</div><div class="ci2"><div class="ct">Solar/passive fittings identified (if applicable)</div><div class="cw">Solar-operated fittings (e.g. FL2) do not require electrical circuits. These must be clearly distinguished from mains-powered fittings in both the drawing and key.</div></div></div>
+          <div class="cr"><div class="cn2">19</div><div class="ci2"><div class="ct">Street lighting tilt/rotation noted (if applicable)</div><div class="cw">Where street lighting calculations assume a specific pot-top tilt (typically 0°), this should be confirmed in the drawing notes to avoid site variation.</div></div></div>
+        </div>
+
+        <div class="cg">
+          <div class="cg-title">Ecological sensitivity — GN08/23 compliance</div>
+          <div class="cr"><div class="cn2">20</div><div class="ci2"><div class="ct">Bat roost / corridor / Key Habitat noted (if applicable)</div><div class="cw">Per GN08/23 Step 3: any known bat roosts, flight lines, or Key Habitats must be identified on the drawing so their relationship to the lighting scheme is clear. No illumination of roost entrances or Key Habitats.</div></div></div>
+          <div class="cr"><div class="cn2">21</div><div class="ci2"><div class="ct">Warm-white / low CCT referenced</div><div class="cw">GN08/23 recommends warm-white LEDs (2700K or lower) to reduce blue light component harmful to bats and invertebrates. Check this is documented in notes or cross-referenced to the luminaire schedule.</div></div></div>
+          <div class="cr"><div class="cn2">22</div><div class="ci2"><div class="ct">Light spill mitigation addressed</div><div class="cw">Louvres, shields, or directional optics used to prevent light spill into sensitive areas should be noted or referenced to the schedule. GN08/23 requires avoidance first; mitigation second.</div></div></div>
+          <div class="cr"><div class="cn2">23</div><div class="ci2"><div class="ct">Isoline / lux contour legibility (if applicable)</div><div class="cw">Per GN08/23 Step 5: where isolines are shown, lux contour lines must be legible and labelled with values. Contours for 0.2, 0.5, 1, 5, and 10 lux should be clearly visible. Each plan should show min/max lux values.</div></div></div>
+        </div>
+
+        <div class="cg">
+          <div class="cg-title">Presentation &amp; revision control</div>
+          <div class="cr"><div class="cn2">24</div><div class="ci2"><div class="ct">Annotation legible at output size</div><div class="cw">ELS drawings are typically issued at A1 (1:200) and A3 (1:400). All labels, notes, and key text must remain readable at both sizes. Overlapping annotation must be resolved.</div></div></div>
+          <div class="cr"><div class="cn2">25</div><div class="ci2"><div class="ct">Revision history complete and accurate</div><div class="cw">Revision number, reason, and date must all be present and consistent. The revision reason must describe the actual change specifically — not just "General revision".</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="intro">Upload an ELS drawing for a structured quality check against 25 criteria covering title block completeness, luminaire coordination, bat-sensitive design (GN08/23), and revision control.</p>
+
+    <div class="drop" id="dz">
+      <input type="file" id="fi" accept="image/*,.pdf">
+      <svg class="drop-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="3" width="26" height="26" rx="4"/>
+        <path d="M16 22V10M10 16l6-6 6 6"/>
+      </svg>
+      <div class="drop-lbl"><b>Click to upload a drawing</b></div>
+      <div class="drop-lbl" style="font-size:11px;margin-top:3px;color:var(--fog)">PDF or image accepted</div>
+      <div class="fname" id="fn"></div>
+    </div>
+
+    <img id="pv" class="prev" alt="Drawing preview">
+
+    <div class="flbl">Drawing type</div>
+    <div class="types">
+      <button class="tbtn on" data-t="site lighting layout">Site lighting layout</button>
+      <button class="tbtn" data-t="site lighting layout with isolines">Layout with isolines</button>
+      <button class="tbtn" data-t="first floor lighting layout">First floor layout</button>
+      <button class="tbtn" data-t="luminaire schedule">Luminaire schedule</button>
+      <button class="tbtn" data-t="lux contour plan">Lux contour plan</button>
+    </div>
+
+    <button class="go" id="gb" onclick="run()">Check this drawing</button>
+    <div class="err" id="eb"></div>
+    <div id="rc"></div>
+  </div>
+
+  <div class="footer">Ecological Lighting Solutions &mdash; Internal QA tool</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var b64=null,ftype=null,dtype='site lighting layout';
+var lastResult=null;
+
+function toggleHelp(){
+  var p=document.getElementById('helpPanel');
+  var b=document.getElementById('helpBtn');
+  var open=p.classList.contains('open');
+  p.classList.toggle('open',!open);
+  b.classList.toggle('active',!open);
+  b.textContent=open?'Guide & checklist':'Close guide';
+}
+function showTab(n){
+  document.querySelectorAll('.gtab').forEach(function(t,i){t.classList.toggle('on',['overview','checklist'][i]===n)});
+  document.querySelectorAll('.gpane').forEach(function(p){p.classList.remove('on')});
+  document.getElementById('pane-'+n).classList.add('on');
+}
+
+var dz=document.getElementById('dz');
+dz.addEventListener('click',function(){document.getElementById('fi').click()});
+document.getElementById('fi').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;loadFile(f);});
+dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',function(){dz.classList.remove('over')});
+dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('over');var f=e.dataTransfer.files[0];if(f)loadFile(f);});
+
+function loadFile(f){
+  document.getElementById('fn').textContent=f.name;
+  dz.classList.add('done');
+  ftype=f.type||'image/png';
+  var r=new FileReader();
+  r.onload=function(ev){
+    b64=ev.target.result.split(',')[1];
+    if(ftype.startsWith('image/')){var p=document.getElementById('pv');p.src=ev.target.result;p.style.display='block';}
+  };
+  r.readAsDataURL(f);
+}
+
+document.querySelectorAll('.tbtn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tbtn').forEach(function(b){b.classList.remove('on')});
+    this.classList.add('on');dtype=this.dataset.t;
+  });
+});
+
+function showErr(msg){var e=document.getElementById('eb');e.textContent=msg;e.style.display='block';}
+
+async function run(){
+  if(!b64){showErr('Please upload a drawing before running the check.');return;}
+  var btn=document.getElementById('gb');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span>Analysing drawing…';
+  document.getElementById('eb').style.display='none';
+  document.getElementById('rc').innerHTML='';
+  lastResult=null;
+
+  var prompt='You are a senior lighting designer at Ecological Lighting Solutions (ELS), an ecological lighting practice based in the south-west of England specialising in wildlife-friendly and bat-sensitive lighting design. You are reviewing a '+dtype+' drawing. You are fully familiar with ILP/BCT Guidance Note GN08/23 "Bats and Artificial Lighting at Night", which requires: avoidance of lighting on Key Habitats (roost entrances, bat flight lines, hedgerows used by light-averse species including greater/lesser horseshoe, Myotis, long-eared and barbastelle bats); warm-white light sources (2700K or lower) to reduce blue light; no UV component; LED fittings with good optical control and low upward light ratio; PIR/dimming controls to minimise operation during peak bat activity; illuminance at Key Habitat buffers kept to ≤0.2 lux horizontal and ≤0.4 lux vertical; isoline plans showing 0.2, 0.5, 1, 5 and 10 lux contours. Quality check the drawing against all 25 criteria below and provide clear, constructive feedback.\n\nReturn raw JSON only — no preamble, no markdown fences.\n\n{"drawingTitle":"project name or drawing title if visible else Unknown","drawingNumber":"drawing number if visible else Not found","revision":"revision letter/number if visible else Not found","scale":"scale if visible else Not found","date":"date if visible else Not found","status":"issue status e.g. For Construction if visible else Not found","summary":"2-3 sentences of honest, constructive coaching feedback — acknowledge what is done well then identify the main areas for improvement","checks":[{"category":"one of: Title block, Drawing content, Luminaire schedule & specification, Ecological sensitivity, Presentation & revision control","name":"short check name","status":"one of: pass, flag, fail, na","observation":"1 sentence describing specifically what you can or cannot see on this drawing","guidance":"empty string for pass and na. For flag: 1-2 sentences on why this matters and what good practice looks like. For fail: 1-2 sentences on the issue, why it matters, and what action is required. Both written constructively."}]}\n\nRun all 25 checks:\n\nTitle block:\n1. Project name present and legible\n2. Drawing title present and correctly describes the drawing type\n3. Drawing number present (e.g. P2344-00-01)\n4. Revision number AND reason for revision both stated; reason must be specific\n5. Issue status stated (e.g. For Construction, For Planning)\n6. Date present\n7. Drawn by AND checked by initials both present\n8. Scale stated — for plan drawings both A1 and A3 scales should be shown\n9. Copyright notice present and attributed to Ecological Lighting Solutions\n\nDrawing content:\n10. Site boundary clearly defined and nothing cut off at drawing edges\n11. Key/legend present and every symbol on the drawing appears in the key with no extras in the key not shown on the drawing\n12. All luminaires labelled with their type code (e.g. WL1, FL2, STL1, PIR1)\n13. Mounting height notes present for fittings where height is critical to performance or GN08/23 ecology compliance\n14. Circuit lines drawn and numbered with a logical complete sequence\n\nLuminaire schedule & specification:\n15. Drawing notes include instruction to cross-reference with luminaire schedule\n16. PIR and switching/control arrangements documented in notes\n17. Direction of light arrows shown for directional or asymmetric fittings (na if no directional fittings)\n18. Solar-operated fittings clearly identified and distinguished from mains-powered fittings (na if none)\n19. Street lighting tilt/rotation assumption noted in drawing notes (na if no street lighting)\n\nEcological sensitivity:\n20. Bat roost locations, Key Habitats (hedgerows, woodland edges, water courses), or sensitive corridors shown or noted where present — no illumination of roost entrances or Key Habitats per GN08/23 Step 3 (na if no ecological constraints visible on drawing)\n21. Warm-white / low colour temperature (2700K or lower) requirement referenced in notes or schedule cross-reference — per GN08/23 recommendation for LED fittings without UV and with minimal blue component\n22. Light spill mitigation (louvres, shields, directional optics) noted or referenced — GN08/23 requires avoidance first, mitigation second; especially flag if revision reason mentions louvers but no note on the drawing\n23. Isolines/lux contour lines present, legible, and labelled with values including 0.2, 0.5, 1, 5 and 10 lux contours per GN08/23 Step 5 (na if not a layout-with-isolines or lux contour drawing type)\n\nPresentation & revision control:\n24. Annotation legible and not overlapping — check at both A1 and A3 output sizes\n25. Revision history complete: revision number, specific reason, and date all present\n\nBe specific to what you can see. If resolution prevents assessment, mark flag and say so.';
+
+  try{
+    var isImg=ftype.startsWith('image/');
+    var content=isImg
+      ?[{type:'image',source:{type:'base64',media_type:ftype,data:b64}},{type:'text',text:prompt}]
+      :[{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}},{type:'text',text:prompt}];
+
+    var res=await fetch('https://tircollective.ben-e48.workers.dev',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content:content}]})
+    });
+    var d=await res.json();
+    if(!res.ok)throw new Error((d.error&&d.error.message)||'API error ('+res.status+')');
+    var txt=d.content&&d.content.find(function(x){return x.type==='text';});
+    if(!txt)throw new Error('No text response received');
+    var clean=txt.text.replace(/```json|```/g,'').trim();
+    var parsed=JSON.parse(clean);
+    lastResult=parsed;
+    render(parsed);
+  }catch(e){
+    showErr('Could not analyse drawing: '+e.message);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='Check this drawing';
+  }
+}
+
+function render(r){
+  var c={pass:0,flag:0,fail:0,na:0};
+  (r.checks||[]).forEach(function(x){if(c[x.status]!==undefined)c[x.status]++;});
+  var cats={};
+  (r.checks||[]).forEach(function(x){if(!cats[x.category])cats[x.category]=[];cats[x.category].push(x);});
+  var meta=[
+    r.drawingNumber&&r.drawingNumber!=='Not found'?r.drawingNumber:null,
+    r.revision&&r.revision!=='Not found'?'Rev '+r.revision:null,
+    r.status&&r.status!=='Not found'?r.status:null,
+    r.scale&&r.scale!=='Not found'?r.scale:null,
+    r.date&&r.date!=='Not found'?r.date:null
+  ].filter(Boolean).join(' · ');
+
+  var h='<div class="rpt">';
+  h+='<div class="rpt-hdr"><h2>'+(r.drawingTitle||'QA Report')+'</h2>';
+  if(meta)h+='<div class="meta">'+meta+'</div>';
+  h+='</div>';
+  h+='<div class="scores"><span class="sl">Results:</span><span class="pill pp">'+c.pass+' passed</span><span class="pill pf">'+c.flag+' flagged</span><span class="pill px">'+c.fail+' failed</span><span class="pill pn">'+c.na+' n/a</span></div>';
+
+  Object.keys(cats).forEach(function(cat){
+    h+='<div class="cat">'+cat+'</div>';
+    cats[cat].forEach(function(item){
+      var dc={pass:'dp',flag:'df',fail:'dx',na:'dn'}[item.status]||'dn';
+      var g='';
+      if(item.guidance&&item.status==='flag')g='<div class="gf"><div class="glbl">Guidance</div>'+item.guidance+'</div>';
+      if(item.guidance&&item.status==='fail')g='<div class="gx"><div class="glbl">Action required</div>'+item.guidance+'</div>';
+      h+='<div class="ci"><div class="dot '+dc+'"></div><div style="flex:1;min-width:0"><div class="cn">'+item.name+'</div><div class="co">'+item.observation+'</div>'+g+'</div></div>';
+    });
+  });
+
+  if(r.summary)h+='<div class="sum"><div class="slbl">Overall assessment</div><div class="stxt">'+r.summary+'</div></div>';
+  h+='</div>';
+  h+='<div class="export-row"><button class="export-btn" id="exportBtn" onclick="exportPDF()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10v3h10v-3M8 2v7M5 6l3 3 3-3"/></svg>Export PDF</button></div>';
+
+  document.getElementById('rc').innerHTML=h;
+}
+
+function exportPDF(){
+  if(!lastResult)return;
+  var btn=document.getElementById('exportBtn');
+  btn.classList.add('exporting');btn.textContent='Generating…';
+  try{
+    var r=lastResult;
+    var {jsPDF}=window.jspdf;
+    var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    var PW=210,PH=297,ML=15,MR=15,MT=15,CW=180;
+    var y=MT;
+
+    var G=[122,148,55],GD=[93,114,41],GL=[238,243,228];
+    var CH=[61,61,61],CH2=[90,90,90];
+    var AM=[176,124,10],AML=[253,248,236],AMT=[107,74,0];
+    var RD=[168,48,48],RDL=[253,240,239],RDT=[106,24,24];
+    var SMK=[238,238,238],GH=[247,247,245],FG=[196,196,196];
+
+    function sf(c){doc.setFillColor(c[0],c[1],c[2])}
+    function sd(c){doc.setDrawColor(c[0],c[1],c[2])}
+    function st(c){doc.setTextColor(c[0],c[1],c[2])}
+    function chk(n){if(y+n>PH-12){doc.addPage();y=MT;}}
+
+    // Header - white with green bottom bar
+    sf([255,255,255]);doc.rect(0,0,PW,26,'F');
+    sf(G);doc.rect(0,24,PW,2,'F');
+
+    // Logo text block
+    doc.setFont('helvetica','bold');doc.setFontSize(13);
+    st(CH);doc.text('ECOLOGICAL LIGHTING SOLUTIONS',ML,10);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+    st(FG);
+    doc.text('WILDLIFE-FRIENDLY LIGHTING DESIGN',ML,15);
+
+    // Tag right
+    var now=new Date();
+    var ds=now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    doc.setFontSize(7.5);st(FG);
+    doc.text('Drawing QA Checker  ·  '+ds,PW-MR,15,{align:'right'});
+    y=32;
+
+    // Drawing info block
+    sf(GL);doc.rect(ML,y,CW,18,'F');
+    sf(G);doc.rect(ML,y,2.5,18,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(12);
+    st(CH);doc.text(r.drawingTitle||'QA Report',ML+6,y+7);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);
+    st(CH2);
+    var meta=[
+      r.drawingNumber&&r.drawingNumber!=='Not found'?r.drawingNumber:null,
+      r.revision&&r.revision!=='Not found'?'Rev '+r.revision:null,
+      r.status&&r.status!=='Not found'?r.status:null,
+      r.scale&&r.scale!=='Not found'?r.scale:null,
+      r.date&&r.date!=='Not found'?r.date:null
+    ].filter(Boolean).join('  ·  ');
+    if(meta)doc.text(meta,ML+6,y+14);
+    y+=22;
+
+    // Score pills
+    var counts={pass:0,flag:0,fail:0,na:0};
+    (r.checks||[]).forEach(function(x){if(counts[x.status]!==undefined)counts[x.status]++;});
+    var pills=[
+      {label:'Passed',val:counts.pass,bg:GL,tx:GD},
+      {label:'Flagged',val:counts.flag,bg:AML,tx:AMT},
+      {label:'Failed',val:counts.fail,bg:RDL,tx:RDT},
+      {label:'N/A',val:counts.na,bg:GH,tx:FG}
+    ];
+    var pw=(CW-9)/4;
+    pills.forEach(function(p,i){
+      var px=ML+i*(pw+3);
+      sf(p.bg);doc.roundedRect(px,y,pw,12,2,2,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(12);
+      st(p.tx);doc.text(String(p.val),px+pw/2,y+6,{align:'center'});
+      doc.setFont('helvetica','normal');doc.setFontSize(7);
+      doc.text(p.label,px+pw/2,y+10.5,{align:'center'});
+    });
+    y+=17;
+
+    // Summary
+    if(r.summary){
+      chk(22);
+      sf(GL);doc.rect(ML,y,CW,6,'F');
+      sf(G);doc.rect(ML,y,2.5,6,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(7);
+      st(GD);doc.text('OVERALL ASSESSMENT',ML+6,y+4);
+      y+=7;
+      var sLines=doc.splitTextToSize(r.summary,CW-8);
+      var sH=sLines.length*4.5+6;
+      sf(GL);doc.rect(ML,y,CW,sH,'F');
+      sf(G);doc.rect(ML,y,2.5,sH,'F');
+      doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+      st(CH);doc.text(sLines,ML+6,y+5);
+      y+=sH+5;
+    }
+
+    // Checks
+    var cats={};var catOrder=[];
+    (r.checks||[]).forEach(function(x){
+      if(!cats[x.category]){cats[x.category]=[];catOrder.push(x.category);}
+      cats[x.category].push(x);
+    });
+    var sLabel={pass:'PASS',flag:'FLAG',fail:'FAIL',na:'N/A'};
+    var sCol={
+      pass:{bg:GL,tx:GD,bar:G},
+      flag:{bg:AML,tx:AMT,bar:AM},
+      fail:{bg:RDL,tx:RDT,bar:RD},
+      na:{bg:GH,tx:FG,bar:FG}
+    };
+
+    catOrder.forEach(function(cat){
+      chk(14);
+      sf(GH);doc.rect(ML,y,CW,7,'F');
+      sf(G);doc.rect(ML,y,2.5,7,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(7);
+      st(CH2);doc.text(cat.toUpperCase(),ML+6,y+4.5);
+      y+=8;
+
+      cats[cat].forEach(function(item){
+        var sc=sCol[item.status]||sCol.na;
+        var nLines=doc.splitTextToSize(item.name,CW-38);
+        var oLines=doc.splitTextToSize(item.observation,CW-38);
+        var gLines=[];
+        if(item.guidance&&(item.status==='flag'||item.status==='fail')){
+          gLines=doc.splitTextToSize(item.guidance,CW-42);
+        }
+        var rH=nLines.length*4+oLines.length*3.8+(gLines.length>0?(gLines.length*3.8+8):0)+8;
+        chk(rH+2);
+
+        sf([255,255,255]);doc.rect(ML,y,CW,rH,'F');
+        sd(SMK);doc.setLineWidth(0.2);doc.rect(ML,y,CW,rH,'S');
+
+        sf(sc.bg);doc.roundedRect(ML+3,y+3,15,5.5,1,1,'F');
+        doc.setFont('helvetica','bold');doc.setFontSize(6);
+        st(sc.tx);doc.text(sLabel[item.status]||'N/A',ML+10.5,y+7,{align:'center'});
+
+        doc.setFont('helvetica','bold');doc.setFontSize(8.5);
+        st(CH);doc.text(nLines,ML+21,y+6.5);
+
+        doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+        st(CH2);doc.text(oLines,ML+21,y+6.5+nLines.length*4);
+
+        if(gLines.length>0){
+          var gy=y+6.5+nLines.length*4+oLines.length*3.8+1;
+          var gH=gLines.length*3.8+6;
+          sf(sc.bg);doc.rect(ML+21,gy,CW-23,gH,'F');
+          sf(sc.bar);doc.rect(ML+21,gy,1.5,gH,'F');
+          doc.setFont('helvetica','bold');doc.setFontSize(6);
+          st(sc.tx);doc.text(item.status==='fail'?'ACTION REQUIRED':'GUIDANCE',ML+25,gy+3.5);
+          doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+          doc.text(gLines,ML+25,gy+7);
+        }
+        y+=rH+1;
+      });
+      y+=3;
+    });
+
+    // Footer
+    var total=doc.getNumberOfPages();
+    for(var pg=1;pg<=total;pg++){
+      doc.setPage(pg);
+      sf(GH);doc.rect(0,PH-10,PW,10,'F');
+      sf(G);doc.rect(0,PH-10,PW,1,'F');
+      doc.setFont('helvetica','normal');doc.setFontSize(7);
+      st(FG);
+      doc.text('Ecological Lighting Solutions — Internal QA tool — GN08/23',ML,PH-4);
+      doc.text('Page '+pg+' of '+total,PW-MR,PH-4,{align:'right'});
+    }
+
+    var fname=(r.drawingNumber&&r.drawingNumber!=='Not found'?r.drawingNumber:'QA')+'-QA.pdf';
+    doc.save(fname);
+  }catch(e){
+    alert('PDF export failed: '+e.message);console.error(e);
+  }finally{
+    var b=document.getElementById('exportBtn');
+    if(b){
+      b.classList.remove('exporting');
+      b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px"><path d="M3 10v3h10v-3M8 2v7M5 6l3 3 3-3"/></svg>Export PDF';
+    }
+  }
+}
+</script>
+</body>
+</html>
