@@ -322,13 +322,15 @@ async function run(){
     var res=await fetch('https://tircollective.ben-e48.workers.dev',{
       method:'POST',
       headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content:content}]})
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:15000,messages:[{role:'user',content:content}]})
     });
     var d=await res.json();
     if(!res.ok)throw new Error((d.error&&d.error.message)||'API error ('+res.status+')');
     var txt=d.content&&d.content.find(function(x){return x.type==='text';});
     if(!txt)throw new Error('No text response received');
     var clean=txt.text.replace(/```json|```/g,'').trim();
+    var a=clean.indexOf('{'),z=clean.lastIndexOf('}');
+    if(a>-1&&z>a)clean=clean.slice(a,z+1);
     var parsed=JSON.parse(clean);
     lastResult=parsed;
     render(parsed);
